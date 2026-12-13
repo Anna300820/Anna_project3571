@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Каталог - ClosetCraft{% endblock %}
+
+{% block content %}
+    <h2 class="page-title">Каталог одежды</h2>
+
+    <div class="card-grid">
+        {% for el in items %}
+            <div class="card">
+                <img src="{{ el.image.url }}" alt="{{ el.title }}">
+                <h3>{{ el.title }}</h3>
+                <p>{{ el.description|truncatewords:10 }}</p>
+                <span class="price">{{ el.price }} руб.</span>
+                <a href="{% url 'item_detail' el.id %}" class="nav-btn">Подробнее</a>
+            </div>
+        {% empty %}
+            <p class="empty">Товаров пока нет</p>
+        {% endfor %}
+    </div>
+{% endblock %}

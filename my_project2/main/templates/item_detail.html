@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="detail-container">
+    <a href="{% url 'home' %}" class="back-link"> Вернуться в каталог</a>
+    <div class="item-full">
+        <div class="item-image"><img src="{{ item.image.url }}" alt="{{ item.title }}"></div>
+        <div class="item-info">
+            <h1>{{ item.title }}</h1>
+            <p class="description">{{ item.description }}</p>
+
+
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Бренд:</span>
+                    <span class="stat-value">{{ item.brand }}</span>
+                </div>
+
+
+                <div class="stat-item">
+                    <span class="stat-label">Цена:</span>
+                    <span class="stat-value">{{ item.price }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

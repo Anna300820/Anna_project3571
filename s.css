@@ -1,0 +1,243 @@
+/* =====================================================
+   1. ПЕРЕМЕННЫЕ — все цвета в одном месте
+   :root — корень страницы. Переменные отсюда доступны
+   везде через var(--имя). Поменял тут — поменялось везде.
+   ===================================================== */
+:root {
+    --bg-dark:   #0F0C29;  /* тёмно-синий фон, как у экрана гаджета */
+    --bg-card:   #1E1B4B;  /* фон блока с контентом */
+    --cyan:      #22D3EE;  /* неоново-голубой — главный акцент */
+    --pink:      #F472B6;  /* неоново-розовый */
+    --purple:    #8B5CF6;  /* фиолетовый */
+    --yellow:    #FACC15;  /* жёлтый — для «горячих» элементов */
+    --text:      #E0E7FF;  /* светлый текст на тёмном фоне */
+    --text-dim:  #A5B4FC;  /* приглушённый текст */
+}
+
+/* =====================================================
+   2. СБРОС СТИЛЕЙ
+   Убираем стандартные отступы браузера.
+   border-box: padding и рамка входят в ширину блока,
+   а не прибавляются к ней.
+   ===================================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* =====================================================
+   3. СТРАНИЦА
+   ===================================================== */
+body {
+    font-family: 'Inter', sans-serif;  /* основной шрифт текста */
+    color: var(--text);
+    background-color: var(--bg-dark);
+
+    /* Сетка «как на микросхеме»: две полупрозрачные
+       линии-градиента, повторяются каждые 40px */
+    background-image:
+        linear-gradient(rgba(139, 92, 246, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.12) 1px, transparent 1px);
+    background-size: 40px 40px;
+
+    /* Колонка: шапка → контент → подвал.
+       min-height: 100vh — не ниже высоты экрана,
+       чтобы подвал всегда был внизу */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* =====================================================
+   4. ШАПКА  (.header)
+   ===================================================== */
+.header {
+    /* Все элементы шапки (h1 и ссылки) — в одну строку */
+    display: flex;
+    align-items: center;   /* по центру по вертикали */
+    flex-wrap: wrap;       /* на узком экране переносятся */
+    gap: 12px;             /* расстояние между элементами */
+
+    padding: 18px 40px;
+
+    /* Градиент из трёх цветов, в 3 раза шире блока —
+       чтобы его можно было «двигать» анимацией */
+    background: linear-gradient(90deg, var(--purple), var(--pink), var(--cyan), var(--purple));
+    background-size: 300% 100%;
+    animation: shine 8s linear infinite;  /* бесконечный перелив */
+
+    border-radius: 0 0 24px 24px;  /* скругляем только нижние углы */
+    box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);  /* фиолетовое свечение */
+
+    /* Шапка «прилипает» к верху при прокрутке */
+    position: sticky;
+    top: 0;
+    z-index: 10;  /* поверх остального контента */
+}
+
+/* Анимация: сдвигаем фон слева направо */
+@keyframes shine {
+    from { background-position: 0% 0; }
+    to   { background-position: 300% 0; }
+}
+
+/* Логотип «техношка» */
+.header h1 {
+    font-family: 'Tektur', sans-serif;  /* технический угловатый шрифт */
+    font-size: 34px;
+    font-weight: 900;
+    text-transform: uppercase;          /* все буквы заглавные */
+    letter-spacing: 3px;                /* разрядка между буквами */
+    color: #fff;
+    /* Двойная тень = эффект неоновой вывески */
+    text-shadow: 0 0 8px var(--cyan), 3px 3px 0 var(--bg-dark);
+
+    margin-right: auto;  /* «отталкивает» ссылки вправо */
+}
+
+/* Ссылки меню — кнопки-«таблетки» */
+.header a {
+    font-family: 'Iosevka Charon Mono', monospace;  /* моноширинный — «как код» */
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;  /* убираем подчёркивание */
+
+    padding: 8px 18px;
+    border-radius: 50px;    /* полностью круглые края */
+    background: rgba(15, 12, 41, 0.35);  /* полупрозрачный тёмный */
+    border: 2px solid rgba(255, 255, 255, 0.4);
+
+    /* Плавная смена при наведении за 0.25 сек */
+    transition: transform 0.25s, background 0.25s, box-shadow 0.25s, color 0.25s;
+}
+
+/* :hover — когда наводим мышку */
+.header a:hover {
+    background: var(--bg-dark);
+    color: var(--cyan);
+    border-color: var(--cyan);
+    transform: translateY(-3px);              /* кнопка подпрыгивает */
+    box-shadow: 0 0 15px var(--cyan);         /* и светится */
+}
+
+/* :last-child — последняя ссылка («Вход») выделена жёлтым */
+.header a:last-child {
+    background: var(--yellow);
+    color: var(--bg-dark);
+    border-color: var(--yellow);
+}
+
+.header a:last-child:hover {
+    box-shadow: 0 0 15px var(--yellow);
+    color: var(--bg-dark);
+}
+
+/* =====================================================
+   5. ОСНОВНОЙ КОНТЕНТ  (.content)
+   ===================================================== */
+.content {
+    flex: 1;  /* занимает всё свободное место → подвал прижат вниз */
+
+    width: 100%;
+    max-width: 1200px;   /* на широком экране не растягивается */
+    margin: 40px auto;   /* auto по бокам = по центру */
+    padding: 32px;
+
+    background: var(--bg-card);
+    border-radius: 20px;
+    border: 2px solid var(--purple);
+    box-shadow: 0 0 25px rgba(139, 92, 246, 0.35);
+}
+
+/* Заголовки внутри контента (из дочерних шаблонов) */
+.content h2 {
+    font-family: 'Tektur', sans-serif;
+    color: var(--cyan);
+    margin-bottom: 20px;
+}
+
+/* =====================================================
+   6. ПОДВАЛ  (.footer)
+   ===================================================== */
+.footer {
+    /* Всё внутри — колонкой и по центру */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+
+    padding: 32px 20px;
+    background: #0A0820;  /* ещё темнее, чем фон */
+    border-top: 3px solid var(--pink);
+    border-radius: 24px 24px 0 0;  /* скругляем только верхние углы */
+}
+
+/* «Все права защищены» */
+.footer p {
+    color: var(--text-dim);
+    font-size: 14px;
+}
+
+/* «МЫ В СОЦСЕТЯХ» */
+.footer h3 {
+    font-family: 'Tektur', sans-serif;
+    letter-spacing: 2px;
+    color: var(--pink);
+}
+
+/* Контейнер иконок — в строку */
+.icons {
+    display: flex;
+    gap: 14px;
+}
+
+/* Каждая иконка — светящийся кружок */
+.icons a {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;  /* 50% делает квадрат кругом */
+
+    /* Центрируем текст внутри кружка */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-family: 'Iosevka Charon Mono', monospace;
+    font-weight: 700;
+    color: var(--cyan);
+    text-decoration: none;
+    border: 2px solid var(--cyan);
+
+    transition: transform 0.25s, background 0.25s, color 0.25s;
+}
+
+/* :nth-child(n) — свой цвет для 1-й, 2-й и 3-й иконки */
+.icons a:nth-child(1):hover { background: var(--cyan);   color: var(--bg-dark); transform: rotate(-10deg) scale(1.15); }
+.icons a:nth-child(2):hover { background: var(--pink);   color: var(--bg-dark); transform: rotate(10deg)  scale(1.15); }
+.icons a:nth-child(3):hover { background: var(--yellow); color: var(--bg-dark); transform: rotate(-10deg) scale(1.15); }
+
+/* =====================================================
+   7. ТЕЛЕФОНЫ
+   Правила внутри работают, только если ширина
+   экрана не больше 768px
+   ===================================================== */
+@media (max-width: 768px) {
+    .header {
+        justify-content: center;  /* всё по центру */
+        padding: 16px;
+        position: static;         /* не прилипает, иначе закроет пол-экрана */
+    }
+
+    .header h1 {
+        width: 100%;              /* логотип — отдельной строкой */
+        margin-right: 0;
+        text-align: center;
+    }
+
+    .content {
+        margin: 20px 12px;
+        width: auto;
+        padding: 20px;
+    }
+}

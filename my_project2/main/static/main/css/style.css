@@ -1,0 +1,464 @@
+/* =====================================================
+   1. ПЕРЕМЕННЫЕ — все цвета в одном месте
+   :root — корень страницы. Переменные отсюда доступны
+   везде через var(--имя). Поменял тут — поменялось везде.
+   ===================================================== */
+:root {
+    --bg-dark:   #A5B4FC;  /* тёмно-синий фон, как у экрана гаджета */
+    --bg-card:   #8efafa;  /* фон блока с контентом */
+    --cyan:      #b422ee;  /* неоново-голубой — главный акцент */
+    --pink:      #F472B6;  /* неоново-розовый */
+    --purple:    #8B5CF6;  /* фиолетовый */
+    --yellow:    #FACC15;  /* жёлтый — для «горячих» элементов */
+    --text:      #E0E7FF;  /* светлый текст на тёмном фоне */
+    --text-dim:  #A5B4FC;  /* приглушённый текст */
+}
+
+/* =====================================================
+   2. СБРОС СТИЛЕЙ
+   Убираем стандартные отступы браузера.
+   border-box: padding и рамка входят в ширину блока,
+   а не прибавляются к ней.
+   ===================================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* =====================================================
+   3. СТРАНИЦА
+   ===================================================== */
+body {
+    font-family: 'Inter', sans-serif;  /* основной шрифт текста */
+    color: var(--text);
+    background-color: var(--bg-dark);
+
+    /* Сетка «как на микросхеме»: две полупрозрачные
+       линии-градиента, повторяются каждые 40px */
+    background-image:
+        linear-gradient(rgba(139, 92, 246, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.12) 1px, transparent 1px);
+    background-size: 40px 40px;
+
+    /* Колонка: шапка → контент → подвал.
+       min-height: 100vh — не ниже высоты экрана,
+       чтобы подвал всегда был внизу */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* =====================================================
+   4. ШАПКА  (.header)
+   ===================================================== */
+.header {
+    /* Все элементы шапки (h1 и ссылки) — в одну строку */
+    display: flex;
+    align-items: center;   /* по центру по вертикали */
+    flex-wrap: wrap;       /* на узком экране переносятся */
+    gap: 12px;             /* расстояние между элементами */
+
+    padding: 18px 40px;
+
+    /* Градиент из трёх цветов, в 3 раза шире блока —
+       чтобы его можно было «двигать» анимацией */
+    background: linear-gradient(90deg, var(--purple), var(--pink), var(--cyan), var(--purple));
+    background-size: 300% 100%;
+    animation: shine 8s linear infinite;  /* бесконечный перелив */
+
+    border-radius: 0 0 24px 24px;  /* скругляем только нижние углы */
+    box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);  /* фиолетовое свечение */
+
+    /* Шапка «прилипает» к верху при прокрутке */
+    position: sticky;
+    top: 0;
+    z-index: 10;  /* поверх остального контента */
+}
+
+/* Анимация: сдвигаем фон слева направо */
+@keyframes shine {
+    from { background-position: 0% 0; }
+    to   { background-position: 300% 0; }
+}
+
+/* Логотип «техношка» */
+.header h1 {
+    font-family: 'Tektur', sans-serif;  /* технический угловатый шрифт */
+    font-size: 34px;
+    font-weight: 900;
+    text-transform: uppercase;          /* все буквы заглавные */
+    letter-spacing: 3px;                /* разрядка между буквами */
+    color: #fff;
+    /* Двойная тень = эффект неоновой вывески */
+    text-shadow: 0 0 8px var(--cyan), 3px 3px 0 var(--bg-dark);
+
+    margin-right: auto;  /* «отталкивает» ссылки вправо */
+}
+
+/* Ссылки меню — кнопки-«таблетки» */
+.header a {
+    font-family: 'Iosevka Charon Mono', monospace;  /* моноширинный — «как код» */
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;  /* убираем подчёркивание */
+
+    padding: 8px 18px;
+    border-radius: 50px;    /* полностью круглые края */
+    background: rgba(146, 134, 255, 0.35);  /* полупрозрачный тёмный */
+    border: 2px solid rgba(255, 255, 255, 0.4);
+
+    /* Плавная смена при наведении за 0.25 сек */
+    transition: transform 0.25s, background 0.25s, box-shadow 0.25s, color 0.25s;
+}
+
+/* :hover — когда наводим мышку */
+.header a:hover {
+    background: var(--bg-dark);
+    color: var(--cyan);
+    border-color: var(--cyan);
+    transform: translateY(-3px);              /* кнопка подпрыгивает */
+    box-shadow: 0 0 15px var(--cyan);         /* и светится */
+}
+
+/* :last-child — последняя ссылка («Вход») выделена жёлтым */
+.header a:last-child {
+    background: var(--yellow);
+    color: var(--bg-dark);
+    border-color: var(--yellow);
+}
+
+.header a:last-child:hover {
+    box-shadow: 0 0 15px var(--yellow);
+    color: var(--bg-dark);
+}
+
+/* =====================================================
+   5. ОСНОВНОЙ КОНТЕНТ  (.content)
+   ===================================================== */
+.content {
+    flex: 1;  /* занимает всё свободное место → подвал прижат вниз */
+
+    width: 100%;
+    max-width: 1200px;   /* на широком экране не растягивается */
+    margin: 40px auto;   /* auto по бокам = по центру */
+    padding: 32px;
+
+    background: var(--bg-card);
+    border-radius: 20px;
+    border: 2px solid var(--purple);
+    box-shadow: 0 0 25px rgba(139, 92, 246, 0.35);
+}
+
+/* Заголовки внутри контента (из дочерних шаблонов) */
+.content h2 {
+    font-family: 'Tektur', sans-serif;
+    color: var(--cyan);
+    margin-bottom: 20px;
+}
+
+/* =====================================================
+   6. ПОДВАЛ  (.footer)
+   ===================================================== */
+.footer {
+    /* Всё внутри — колонкой и по центру */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+
+    padding: 32px 20px;
+    background: #732ba3;  /* ещё темнее, чем фон */
+    border-top: 3px solid var(--pink);
+    border-radius: 24px 24px 0 0;  /* скругляем только верхние углы */
+}
+
+/* «Все права защищены» */
+.footer p {
+    color: var(--text-dim);
+    font-size: 14px;
+}
+
+/* «МЫ В СОЦСЕТЯХ» */
+.footer h3 {
+    font-family: 'Tektur', sans-serif;
+    letter-spacing: 2px;
+    color: var(--pink);
+}
+
+/* Контейнер иконок — в строку */
+.icons {
+    display: flex;
+    gap: 14px;
+}
+
+/* Каждая иконка — светящийся кружок */
+.icons a {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;  /* 50% делает квадрат кругом */
+
+    /* Центрируем текст внутри кружка */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-family: 'Iosevka Charon Mono', monospace;
+    font-weight: 700;
+    color: var(--cyan);
+    text-decoration: none;
+    border: 2px solid var(--cyan);
+
+    transition: transform 0.25s, background 0.25s, color 0.25s;
+}
+
+/* :nth-child(n) — свой цвет для 1-й, 2-й и 3-й иконки */
+.icons a:nth-child(1):hover { background: var(--cyan);   color: var(--bg-dark); transform: rotate(-10deg) scale(1.15); }
+.icons a:nth-child(2):hover { background: var(--pink);   color: var(--bg-dark); transform: rotate(10deg)  scale(1.15); }
+.icons a:nth-child(3):hover { background: var(--yellow); color: var(--bg-dark); transform: rotate(-10deg) scale(1.15); }
+
+/* =====================================================
+   7. ТЕЛЕФОНЫ
+   Правила внутри работают, только если ширина
+   экрана не больше 768px
+   ===================================================== */
+@media (max-width: 768px) {
+    .header {
+        justify-content: center;  /* всё по центру */
+        padding: 16px;
+        position: static;         /* не прилипает, иначе закроет пол-экрана */
+    }
+
+    .header h1 {
+        width: 100%;              /* логотип — отдельной строкой */
+        margin-right: 0;
+        text-align: center;
+    }
+
+    .content {
+        margin: 20px 12px;
+        width: auto;
+        padding: 20px;
+    }
+}
+
+/* =====================================================
+   8. ЗАГОЛОВОК СТРАНИЦЫ («Каталог техники»)
+   ===================================================== */
+.page-title {
+    font-family: 'Tektur', sans-serif;          /* технический шрифт, как у логотипа */
+    font-size: 36px;                            /* крупный размер заголовка */
+    text-transform: uppercase;                  /* все буквы заглавные */
+    letter-spacing: 2px;                        /* разрядка между буквами */
+    text-align: center;                         /* по центру страницы */
+    margin-bottom: 32px;                        /* отступ снизу до карточек */
+    color: var(--cyan);                         /* неоново-голубой цвет */
+    text-shadow: 0 0 12px var(--cyan);          /* свечение вокруг букв */
+}
+
+/* =====================================================
+   9. СЕТКА КАРТОЧЕК
+   ===================================================== */
+.card-grid {
+    display: grid;                                              /* включаем CSS Grid — раскладку сеткой */
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); /* столько колонок от 240px, сколько влезет; остаток делится поровну */
+    gap: 28px;                                                  /* расстояние между карточками */
+}
+
+/* =====================================================
+   10. КАРТОЧКА ТОВАРА
+   ===================================================== */
+.card {
+    display: flex;                              /* flex внутри карточки */
+    flex-direction: column;                     /* картинка, название, текст, цена, кнопка — столбиком */
+    background: var(--bg-dark);                 /* фон темнее блока контента — карточка выделяется */
+    border: 2px solid rgba(139, 92, 246, 0.5);  /* полупрозрачная фиолетовая рамка */
+    border-radius: 18px;                        /* скруглённые углы */
+    padding: 16px;                              /* внутренний отступ */
+    overflow: hidden;                           /* всё, что вылезает за карточку, обрезается */
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; /* плавная анимация при наведении */
+}
+
+.card:hover {
+    transform: translateY(-8px);                /* при наведении карточка поднимается вверх */
+    border-color: var(--cyan);                  /* рамка становится голубой */
+    box-shadow: 0 0 25px rgba(34, 211, 238, 0.5); /* голубое свечение вокруг */
+}
+
+.card img {
+    width: 100%;                                /* картинка на всю ширину карточки */
+    height: 200px;                              /* одинаковая высота у всех картинок */
+    object-fit: contain;                        /* картинка целиком влезает, без обрезки и искажения */
+    background: #fff;                           /* белая подложка — фото техники обычно на белом фоне */
+    border-radius: 12px;                        /* скругляем углы картинки */
+    padding: 10px;                              /* отступ от края подложки до фото */
+    margin-bottom: 14px;                        /* отступ до названия */
+    transition: transform 0.3s;                 /* плавное увеличение */
+}
+
+.card:hover img {
+    transform: scale(1.05);                     /* при наведении на карточку картинка слегка увеличивается */
+}
+
+.card h3 {
+    font-family: 'Tektur', sans-serif;          /* заголовок техническим шрифтом */
+    font-size: 20px;                            /* размер названия товара */
+    color: #fff;                                /* белый цвет */
+    margin-bottom: 8px;                         /* отступ до описания */
+}
+
+.card p {
+    color: var(--text-dim);                     /* приглушённый цвет описания */
+    font-size: 14px;                            /* мелкий шрифт */
+    line-height: 1.5;                           /* межстрочный интервал — легче читать */
+    flex-grow: 1;                               /* описание растягивается, и кнопки у всех карточек оказываются на одной высоте */
+    margin-bottom: 12px;                        /* отступ до цены */
+}
+
+.card .price {
+    font-family: 'Iosevka Charon Mono', monospace; /* моноширинный шрифт — цифры ровные */
+    font-size: 22px;                            /* крупная цена */
+    font-weight: 700;                           /* жирная */
+    color: var(--yellow);                       /* жёлтая — сразу бросается в глаза */
+    margin-bottom: 14px;                        /* отступ до кнопки */
+}
+
+/* =====================================================
+   11. КНОПКА «ПОДРОБНЕЕ»
+   ===================================================== */
+.nav-btn {
+    display: block;                             /* ссылка становится блоком на всю ширину */
+    text-align: center;                         /* текст по центру кнопки */
+    font-family: 'Iosevka Charon Mono', monospace; /* шрифт «как код», как в меню */
+    font-weight: 700;                           /* жирный текст */
+    text-transform: uppercase;                  /* заглавные буквы */
+    letter-spacing: 1px;                        /* разрядка */
+    color: var(--bg-dark);                      /* тёмный текст на яркой кнопке */
+    text-decoration: none;                      /* убираем подчёркивание ссылки */
+    padding: 12px;                              /* размер кнопки */
+    border-radius: 50px;                        /* круглые края («таблетка») */
+    background: linear-gradient(90deg, var(--cyan), var(--purple)); /* градиент голубой → фиолетовый */
+    transition: transform 0.2s, box-shadow 0.2s; /* плавная анимация */
+}
+
+.nav-btn:hover {
+    transform: scale(1.05);                     /* кнопка чуть увеличивается */
+    box-shadow: 0 0 18px var(--pink);           /* розовое свечение */
+}
+
+/* Надпись «Товаров пока нет» */
+.empty {
+    grid-column: 1 / -1;                        /* растягивается на все колонки сетки */
+    text-align: center;                         /* по центру */
+    color: var(--text-dim);                     /* приглушённый цвет */
+    font-size: 18px;                            /* чуть крупнее обычного текста */
+}
+
+/* =====================================================
+   12. ДЕТАЛЬНАЯ СТРАНИЦА
+   ===================================================== */
+.detail-container {
+    max-width: 1000px;                          /* ограничиваем ширину */
+    margin: 0 auto;                             /* по центру блока контента */
+}
+
+.back-link {
+    display: inline-block;                      /* можно задать отступы и анимацию */
+    margin-bottom: 24px;                        /* отступ до карточки товара */
+    font-family: 'Iosevka Charon Mono', monospace; /* моноширинный шрифт */
+    color: var(--cyan);                         /* голубая ссылка */
+    text-decoration: none;                      /* без подчёркивания */
+    transition: transform 0.2s, color 0.2s;     /* плавная анимация */
+}
+
+.back-link:hover {
+    color: var(--pink);                         /* при наведении становится розовой */
+    transform: translateX(-6px);                /* сдвигается влево — «назад» */
+}
+
+.item-full {
+    display: flex;                              /* картинка и информация рядом */
+    gap: 40px;                                  /* расстояние между ними */
+    align-items: flex-start;                    /* выравнивание по верху */
+    background: var(--bg-dark);                 /* тёмный фон */
+    border: 2px solid var(--purple);            /* фиолетовая рамка */
+    border-radius: 20px;                        /* скругление */
+    padding: 32px;                              /* внутренний отступ */
+    box-shadow: 0 0 25px rgba(139, 92, 246, 0.4); /* фиолетовое свечение */
+}
+
+.item-image {
+    flex: 1;                                    /* картинка занимает половину ширины */
+}
+
+.item-image img {
+    width: 100%;                                /* на всю ширину своей половины */
+    max-height: 420px;                          /* не выше 420px */
+    object-fit: contain;                        /* целиком, без искажений */
+    background: #fff;                           /* белая подложка */
+    border-radius: 16px;                        /* скругление */
+    padding: 16px;                              /* отступ вокруг фото */
+}
+
+.item-info {
+    flex: 1;                                    /* информация занимает вторую половину */
+}
+
+.item-info h1 {
+    font-family: 'Tektur', sans-serif;          /* технический шрифт */
+    font-size: 34px;                            /* крупное название */
+    color: #fff;                                /* белый цвет */
+    text-shadow: 0 0 10px var(--purple);        /* фиолетовое свечение */
+    margin-bottom: 16px;                        /* отступ до описания */
+}
+
+.description {
+    color: var(--text);                         /* светлый текст */
+    line-height: 1.7;                           /* большой межстрочный интервал */
+    margin-bottom: 24px;                        /* отступ до характеристик */
+}
+
+.stats {
+    display: flex;                              /* характеристики — flex */
+    flex-direction: column;                     /* друг под другом */
+    gap: 12px;                                  /* расстояние между строками */
+}
+
+.stat-item {
+    display: flex;                              /* подпись и значение в строку */
+    justify-content: space-between;             /* подпись слева, значение справа */
+    padding: 12px 18px;                         /* внутренний отступ */
+    background: var(--bg-card);                 /* фон чуть светлее */
+    border-left: 4px solid var(--cyan);         /* голубая полоска слева */
+    border-radius: 10px;                        /* скругление */
+}
+
+.stat-label {
+    color: var(--text-dim);                     /* приглушённая подпись («Бренд:») */
+    font-weight: 600;                           /* полужирная */
+}
+
+.stat-value {
+    font-family: 'Iosevka Charon Mono', monospace; /* моноширинный шрифт для значений */
+    font-weight: 700;                           /* жирный */
+    color: var(--yellow);                       /* жёлтый — выделяем значение */
+}
+
+/* =====================================================
+   13. ТЕЛЕФОНЫ — для новых блоков
+   ===================================================== */
+@media (max-width: 768px) {
+    .item-full {
+        flex-direction: column;                 /* картинка над информацией, а не рядом */
+        padding: 20px;                          /* отступ меньше */
+        gap: 24px;                              /* промежуток меньше */
+    }
+
+    .item-info h1 {
+        font-size: 26px;                        /* название мельче */
+    }
+
+    .page-title {
+        font-size: 26px;                        /* заголовок каталога мельче */
+    }
+}
